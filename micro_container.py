@@ -20,7 +20,7 @@ import re
 import shutil
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Dict, List, NamedTuple, Sequence, Set, Tuple, cast
 
 import klayout.db as pya
@@ -146,6 +146,11 @@ MICRO_CONTAINER_TECH: Dict[TechName, MicroContainerTech] = {
         slot_gap=1.8,
     ),
 }
+MICRO_CONTAINER_TECH["ihp-sg13cmos5l7t"] = replace(
+    MICRO_CONTAINER_TECH["ihp-sg13cmos5l"],
+    site=(0.48, 2.94),
+    input_gate_area=0.117,
+)
 
 
 class MicroTileError(Exception):
@@ -1228,6 +1233,10 @@ def lvs_container(
 
     if tech_map[pdk].netlist_type == "nl":
         netlists = powered_netlists(resolved, netlists, out_dir)
+    # Source the PDK setup as a Tcl script so it can locate other decks via info script.
+    lvs_setup = os.path.join(out_dir, "setup.tcl")
+    with open(lvs_setup, "w") as f:
+        f.write(f'source {{{resolved["NETGEN_SETUP"]}}}\n')
     lvs_script = os.path.join(out_dir, "lvs.tcl")
     with open(lvs_script, "w") as f:
         f.write(f"set circuit1 [readnet spice {out_dir}/{top}.spice]\n")
@@ -1238,7 +1247,7 @@ def lvs_container(
             f.write(f"readnet verilog {os.path.realpath(netlist)} $circuit2\n")
         f.write(
             f'lvs "$circuit1 {top}" "$circuit2 {top}" '
-            f"{resolved['NETGEN_SETUP']} {out_dir}/lvs.rpt -blackbox -json\n"
+            f"{{{lvs_setup}}} {out_dir}/lvs.rpt -blackbox -json\n"
         )
     netgen = os.environ.get("NETGEN", "netgen")
     with open(os.path.join(out_dir, "netgen.log"), "w") as log:

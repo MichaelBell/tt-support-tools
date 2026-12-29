@@ -8,7 +8,7 @@ from git.repo import Repo
 from PIL import Image, ImageDraw, ImageFont
 
 from config import Config
-from tech import TechName, tech_map
+from tech import ASIC_TECH_NAMES, TechName, tech_map
 
 LOGO_WIDTH = 200
 LOGO_HEIGHT = 200
@@ -119,7 +119,7 @@ if __name__ == "__main__":
         "--pdk",
         type=str,
         default="sky130A",
-        choices=["sky130A", "ihp-sg13g2", "ihp-sg13cmos5l", "gf180mcuD"],
+        choices=ASIC_TECH_NAMES,
     )
     parser.add_argument("--top", action="store_true")
     parser.add_argument("--bottom", action="store_true")

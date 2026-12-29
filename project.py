@@ -487,9 +487,12 @@ class Project:
         self.sources = new_sources
 
     def create_merged_config(self):
-        config = read_config("src/config")
-        user_config = read_config("src/user_config")
-        write_config(override_config(config, user_config), "src/config_merged")
+        config = read_config(os.path.join(self.src_dir, "config"))
+        user_config = read_config(os.path.join(self.src_dir, "user_config"))
+        write_config(
+            override_config(config, user_config),
+            os.path.join(self.src_dir, "config_merged"),
+        )
 
     def create_user_config(self):
         if self.is_wokwi():
@@ -577,7 +580,7 @@ class Project:
         run_dir = os.path.join(self.local_dir, "runs/wokwi")
         final_dir = os.path.join(run_dir, "final")
 
-        oas_file = os.path.join("tt_submission", f"{top_module}.oas")
+        oas_file = os.path.join(tt_submission_dir, f"{top_module}.oas")
         gds_file = os.path.join(final_dir, "gds", f"{top_module}.gds")
         write_oas(gds_file, oas_file, self.pdk)
 
@@ -616,9 +619,10 @@ class Project:
         logging.info(f"Running {flow_name} for {self}")
 
         # Nix/No-Docker support: Conditionally include docker flags
-        arg_docker = "" if no_docker else "--docker-no-tty --dockerized"
+        arg_pdk_root = '--pdk-root "$PDK_ROOT"' if "PDK_ROOT" in os.environ else ""
+        arg_docker = "" if no_docker else f"{arg_pdk_root} --docker-no-tty --dockerized"
 
-        ll_cmd = f"python -m librelane {arg_docker} {self.tech.librelane_pdk_args} --run-tag wokwi --force-run-dir {self.local_dir}/runs/wokwi {self.local_dir}/src/config_merged.json --flow {flow_name}"
+        ll_cmd = f"python -m librelane {arg_docker} {arg_pdk_root} {self.tech.librelane_pdk_args} --run-tag wokwi --force-run-dir {self.local_dir}/runs/wokwi {self.local_dir}/src/config_merged.json --flow {flow_name}"
 
         logging.debug(ll_cmd)
         p = subprocess.run(ll_cmd, shell=True, env=self.librelane_env(no_venv))

@@ -1,0 +1,152 @@
+{
+   "a21oi": {
+      "description": "AND-OR-invert gate with two AND inputs and one direct OR input.",
+      "doc_name": "sg13cmos5l7t_a21oi_0",
+      "doc_ref": "sg13cmos5l7t_a21oi_0"
+   },
+   "and2": {
+      "description": "2-input AND.",
+      "doc_name": "sg13cmos5l7t_and2_1",
+      "doc_ref": "sg13cmos5l7t_and2_1"
+   },
+   "and3": {
+      "description": "3-input AND.",
+      "doc_name": "sg13cmos5l7t_and3_1",
+      "doc_ref": "sg13cmos5l7t_and3_1"
+   },
+   "antennanp": {
+      "description": "Antenna protection diode cell.",
+      "doc_name": "sg13cmos5l7t_antennanp",
+      "doc_ref": "sg13cmos5l7t_antennanp"
+   },
+   "buf": {
+      "description": "Non-inverting buffer.",
+      "doc_name": "sg13cmos5l7t_buf_1",
+      "doc_ref": "sg13cmos5l7t_buf_1"
+   },
+   "decap": {
+      "description": "Decoupling capacitance filler.",
+      "doc_name": "sg13cmos5l7t_decap_3",
+      "doc_ref": "sg13cmos5l7t_decap_3"
+   },
+   "delaybuf": {
+      "description": "Non-inverting delay buffer.",
+      "doc_name": "sg13cmos5l7t_delaybuf_1",
+      "doc_ref": "sg13cmos5l7t_delaybuf_1"
+   },
+   "dfrtn": {
+      "description": "Falling-edge-triggered D flip-flop with asynchronous active-low reset.",
+      "doc_name": "sg13cmos5l7t_dfrtn_1",
+      "doc_ref": "sg13cmos5l7t_dfrtn_1"
+   },
+   "dfrtp": {
+      "description": "Rising-edge-triggered D flip-flop with asynchronous active-low reset.",
+      "doc_name": "sg13cmos5l7t_dfrtp_1",
+      "doc_ref": "sg13cmos5l7t_dfrtp_1"
+   },
+   "dfxtn": {
+      "description": "Falling-edge-triggered D flip-flop.",
+      "doc_name": "sg13cmos5l7t_dfxtn_1",
+      "doc_ref": "sg13cmos5l7t_dfxtn_1"
+   },
+   "dfxtp": {
+      "description": "Rising-edge-triggered D flip-flop.",
+      "doc_name": "sg13cmos5l7t_dfxtp_1",
+      "doc_ref": "sg13cmos5l7t_dfxtp_1"
+   },
+   "dlxtn": {
+      "description": "D latch transparent when GATE is low.",
+      "doc_name": "sg13cmos5l7t_dlxtn_1",
+      "doc_ref": "sg13cmos5l7t_dlxtn_1"
+   },
+   "dlxtp": {
+      "description": "D latch transparent when GATE is high.",
+      "doc_name": "sg13cmos5l7t_dlxtp_1",
+      "doc_ref": "sg13cmos5l7t_dlxtp_1"
+   },
+   "fill": {
+      "description": "Filler cell.",
+      "doc_name": "sg13cmos5l7t_fill_1",
+      "doc_ref": "sg13cmos5l7t_fill_1"
+   },
+   "inv": {
+      "description": "Inverter.",
+      "doc_name": "sg13cmos5l7t_inv_1",
+      "doc_ref": "sg13cmos5l7t_inv_1"
+   },
+   "mux2": {
+      "description": "2-input multiplexer.",
+      "doc_name": "sg13cmos5l7t_mux2_1",
+      "doc_ref": "sg13cmos5l7t_mux2_1"
+   },
+   "nand2": {
+      "description": "2-input NAND.",
+      "doc_name": "sg13cmos5l7t_nand2_0",
+      "doc_ref": "sg13cmos5l7t_nand2_0"
+   },
+   "nand2b": {
+      "description": "2-input NAND with the A_N input inverted.",
+      "doc_name": "sg13cmos5l7t_nand2b_0",
+      "doc_ref": "sg13cmos5l7t_nand2b_0"
+   },
+   "nand3": {
+      "description": "3-input NAND.",
+      "doc_name": "sg13cmos5l7t_nand3_0",
+      "doc_ref": "sg13cmos5l7t_nand3_0"
+   },
+   "nor2": {
+      "description": "2-input NOR.",
+      "doc_name": "sg13cmos5l7t_nor2_0",
+      "doc_ref": "sg13cmos5l7t_nor2_0"
+   },
+   "nor2b": {
+      "description": "2-input NOR with the B_N input inverted.",
+      "doc_name": "sg13cmos5l7t_nor2b_0",
+      "doc_ref": "sg13cmos5l7t_nor2b_0"
+   },
+   "nor3": {
+      "description": "3-input NOR.",
+      "doc_name": "sg13cmos5l7t_nor3_0",
+      "doc_ref": "sg13cmos5l7t_nor3_0"
+   },
+   "o21ai": {
+      "description": "OR-AND-invert gate with two OR inputs and one direct AND input.",
+      "doc_name": "sg13cmos5l7t_o21ai_0",
+      "doc_ref": "sg13cmos5l7t_o21ai_0"
+   },
+   "or2": {
+      "description": "2-input OR.",
+      "doc_name": "sg13cmos5l7t_or2_1",
+      "doc_ref": "sg13cmos5l7t_or2_1"
+   },
+   "or3": {
+      "description": "3-input OR.",
+      "doc_name": "sg13cmos5l7t_or3_1",
+      "doc_ref": "sg13cmos5l7t_or3_1"
+   },
+   "tap": {
+      "description": "Well and substrate tap cell.",
+      "doc_name": "sg13cmos5l7t_tap",
+      "doc_ref": "sg13cmos5l7t_tap"
+   },
+   "tiehi": {
+      "description": "Constant high output.",
+      "doc_name": "sg13cmos5l7t_tiehi",
+      "doc_ref": "sg13cmos5l7t_tiehi"
+   },
+   "tielo": {
+      "description": "Constant low output.",
+      "doc_name": "sg13cmos5l7t_tielo",
+      "doc_ref": "sg13cmos5l7t_tielo"
+   },
+   "xnor2": {
+      "description": "2-input exclusive NOR.",
+      "doc_name": "sg13cmos5l7t_xnor2_1",
+      "doc_ref": "sg13cmos5l7t_xnor2_1"
+   },
+   "xor2": {
+      "description": "2-input exclusive OR.",
+      "doc_name": "sg13cmos5l7t_xor2_1",
+      "doc_ref": "sg13cmos5l7t_xor2_1"
+   }
+}

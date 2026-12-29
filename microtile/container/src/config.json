@@ -54,6 +54,11 @@
     "PDN_HORIZONTAL_HALO": 0.6,
     "PDN_VERTICAL_HALO": 0.6,
     "PDN_VWIDTH": 2.1,
-    "PDN_VPITCH": 30
+    "PDN_VPITCH": 30,
+    "scl::sg13cmos5l7t": {
+      "//": "Leave full-width rows above the slots for power and keep the slot macros in the LVS netlist.",
+      "TOP_MARGIN_MULT": 0,
+      "MAGIC_EXT_ABSTRACT_CELLS": ["^tt_microtile_slot$"]
+    }
   }
 }

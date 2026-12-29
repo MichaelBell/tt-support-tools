@@ -22,14 +22,15 @@ from tech_data import (
     forbidden_layers,
     lyp_filename,
     micro_forbidden_layers,
+    process_tech,
     tech_lef,
     tech_names,
     valid_layers,
 )
 
 PDK_ROOT = os.getenv("PDK_ROOT")
-PDK_NAME = os.getenv("PDK") or "sky130A"
-LYP_DIR = f"{PDK_ROOT}/{PDK_NAME}/libs.tech/klayout/tech"
+PDK_TECH = os.getenv("PDK") or "sky130A"
+PDK_NAME = process_tech(PDK_TECH)
 PRECHECK_DIR = os.path.dirname(os.path.realpath(__file__))
 REPORTS_PATH = os.path.join(PRECHECK_DIR, "reports")
 
@@ -46,7 +47,8 @@ def has_sky130_devices(gds: str):
 
 
 def load_layers(tech: str, only_valid: bool = True):
-    lyp_file = f"{LYP_DIR}/{lyp_filename[tech]}"
+    process = process_tech(tech)
+    lyp_file = f"{PDK_ROOT}/{process}/libs.tech/klayout/tech/{lyp_filename[process]}"
     layers = parse_lyp_layers(lyp_file, only_valid)
     return layers
 
@@ -155,11 +157,13 @@ def klayout_custom_drc(
 def klayout_drc(
     gds: str,
     check: str,
-    script=f"{PDK_NAME}_mr.drc",
-    script_dir="tech-files",
+    script=None,
+    script_dir=os.path.join(PRECHECK_DIR, "tech-files"),
     extra_vars=[],
 ):
     logging.info(f"Running klayout {check} on {gds}")
+    if script is None:
+        script = f"{PDK_NAME}_mr.drc"
     if "/" not in script:
         script = f"{script_dir}/{script}"
     script_vars = {
@@ -505,7 +509,13 @@ def verilog_syntax_check(verilog: str):
 
 
 def main():
-    default_tech = PDK_NAME
+    global PDK_NAME
+    default_tech = PDK_TECH
+    if (
+        default_tech == "ihp-sg13cmos5l"
+        and os.getenv("STD_CELL_LIBRARY") == "sg13cmos5l7t"
+    ):
+        default_tech = "ihp-sg13cmos5l7t"
     if default_tech not in tech_names:
         default_tech = tech_names[0]
 
@@ -515,9 +525,15 @@ def main():
         "--tech", required=False, default=default_tech, choices=tech_names
     )
     args = parser.parse_args()
+    tech = process_tech(args.tech)
+    PDK_NAME = tech
+
+    if tech not in tech_names:
+        raise PrecheckFailure(f"Invalid tech: {tech}")
+
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     logging.info(f"PDK_ROOT: {PDK_ROOT}")
-    logging.info(f"Tech: {args.tech}")
+    logging.info(f"Tech: {tech}")
 
     if args.gds.endswith(".gds"):
         gds_stem = args.gds.removesuffix(".gds")
@@ -534,11 +550,7 @@ def main():
     else:
         raise PrecheckFailure("Layout file extension is neither .gds nor .oas")
 
-    tech = args.tech
-    if tech not in tech_names:
-        raise PrecheckFailure(f"Invalid tech: {tech}")
-
-    yaml_dir = os.path.dirname(args.gds)
+    yaml_dir = os.path.dirname(os.path.abspath(args.gds))
     while not os.path.exists(f"{yaml_dir}/info.yaml"):
         yaml_dir = os.path.dirname(yaml_dir)
         if yaml_dir in ("/", ""):

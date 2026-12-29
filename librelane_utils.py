@@ -50,4 +50,6 @@ def write_pdk_json(tech: Tech, resolved: dict, path: str):
             "PDK_SOURCE": pdk_version_info["source"],
             "PDK_VERSION": pdk_version_info["version"],
         }
+        if tech.std_cell_library is not None:
+            pdk_json["STD_CELL_LIBRARY"] = resolved["STD_CELL_LIBRARY"]
         json.dump(pdk_json, f, indent=2)

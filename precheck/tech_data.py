@@ -1,4 +1,9 @@
-tech_names = ["sky130A", "ihp-sg13g2", "ihp-sg13cmos5l", "gf180mcuD"]
+tech_names = ["sky130A", "ihp-sg13g2", "ihp-sg13cmos5l", "ihp-sg13cmos5l7t", "gf180mcuD"]
+
+
+def process_tech(tech: str) -> str:
+    """The process whose layer data and rule decks apply to this technology."""
+    return "ihp-sg13cmos5l" if tech == "ihp-sg13cmos5l7t" else tech
 
 # fmt: off
 valid_layers_sky130A = [

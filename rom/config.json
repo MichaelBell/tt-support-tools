@@ -45,6 +45,11 @@
   "pdk::ihp-sg13cmos5l": {
     "DIE_AREA": [0, 0, 202.08, 154.98],
     "FP_DEF_TEMPLATE": "ref::$DESIGN_DIR/../tech/ihp-sg13cmos5l/def/tt_block_1x1_pgvdd.def",
-    "RT_MAX_LAYER": "Metal4"
+    "RT_MAX_LAYER": "Metal4",
+    "scl::sg13cmos5l7t": {
+      "FP_DEF_TEMPLATE": "ref::$DESIGN_DIR/../tech/ihp-sg13cmos5l7t/def/tt_block_1x1_pgvdd.def",
+      "MAGIC_EXT_USE_GDS": true,
+      "KLAYOUT_CONFLICT_RESOLUTION": "OverwriteCell"
+    }
   }
 }

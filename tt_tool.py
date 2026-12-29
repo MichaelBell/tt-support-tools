@@ -4,7 +4,7 @@ import logging
 
 from project import Project
 from project_checks import check_project_docs
-from tech import TechName
+from tech import ASIC_TECH_NAMES, TechName
 from tt_logging import setup_logging
 
 if __name__ == "__main__":
@@ -38,7 +38,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--pdk",
         help="PDK to use (default: sky130A)",
-        choices=["sky130A", "ihp-sg13g2", "ihp-sg13cmos5l", "gf180mcuD"],
+        choices=ASIC_TECH_NAMES,
     )
 
     # reports & summaries

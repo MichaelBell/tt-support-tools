@@ -5,7 +5,14 @@ from typing import Dict, List, Literal, Pattern, Protocol, Tuple, TypedDict, Uni
 import yaml
 from git.repo import Repo
 
-TechName = Literal["sky130A", "ihp-sg13g2", "ihp-sg13cmos5l", "gf180mcuD", "fpgaUp5k"]
+TechName = Literal[
+    "sky130A",
+    "ihp-sg13g2",
+    "ihp-sg13cmos5l",
+    "ihp-sg13cmos5l7t",
+    "gf180mcuD",
+    "fpgaUp5k",
+]
 
 
 class CellDefinition(TypedDict):
@@ -22,6 +29,7 @@ class Tech(Protocol):
     is_fpga: bool
     def_suffix: str
     librelane_pdk_args: str
+    std_cell_library: str | None = None
     tt_corner: str
     cell_regexp: str
     netlist_type: Literal["pnl", "nl"]
@@ -163,6 +171,7 @@ class Sky130Tech(Tech):
 
 class IHPG2Tech(Tech):
     pdk_name = "ihp-sg13g2"
+    pdk_process = pdk_name
     cell_doc_url = "https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/refs/heads/main/ihp-sg13g2/libs.ref/sg13g2_stdcell/doc/sg13g2_stdcell_typ_1p20V_25C.pdf#{ref}"
     is_fpga = False
     def_suffix = "pgvdd"
@@ -206,10 +215,18 @@ class IHPG2Tech(Tech):
     logo_pixel_size = 0.25  # um
 
     def read_pdk_version(self, pdk_root: str) -> PDKVersionInfo:
-        pdk_sources_file = os.path.join(pdk_root, self.pdk_name, "SOURCES")
+        process_dir = os.path.join(pdk_root, self.pdk_process)
+        pdk_sources_file = os.path.join(process_dir, "SOURCES")
         if not os.path.exists(pdk_sources_file):
-            # The IHP shuttles use a git checkout of IHP-Open-PDK, which has no SOURCES
-            commit = Repo(pdk_root).head.commit.hexsha
+            # A staged PDK overlay can link the process files back to the PDK checkout.
+            klayout_dir = os.path.join(process_dir, "libs.tech", "klayout")
+            if os.path.islink(klayout_dir):
+                repo = Repo(
+                    os.path.realpath(klayout_dir), search_parent_directories=True
+                )
+            else:
+                repo = Repo(pdk_root)
+            commit = repo.head.commit.hexsha
             return PDKVersionInfo(source="IHP-Open-PDK", version=commit)
         return parse_openpdks_pdk_version(pdk_sources_file, "IHP-Open-PDK")
 
@@ -229,6 +246,7 @@ class IHPCmos5lTech(IHPG2Tech):
     """
 
     pdk_name = "ihp-sg13cmos5l"
+    pdk_process = pdk_name
     # sg13cmos5l is only available on the dev branch of IHP-Open-PDK for now
     cell_doc_url = "https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/refs/heads/dev/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/doc/sg13cmos5l_stdcell_typ_1p20V_25C.pdf#{ref}"
     librelane_pdk_args = "--pdk ihp-sg13cmos5l"
@@ -278,6 +296,35 @@ class IHPCmos5lTech(IHPG2Tech):
     ]
     logo_layer = (50, 0)  # Metal4.drawing
     logo_layer_name = "Metal4"
+
+
+class IHPCmos5l7tTech(IHPCmos5lTech):
+    """
+    SG13CMOS5L has five metal layers (Metal1-Metal4 + TopMetal1). Projects may
+    use up to Metal4, TopMetal1 is reserved for the chip-level power grid.
+    This variant uses the 7 track library.
+    """
+
+    pdk_name = "ihp-sg13cmos5l7t"
+    cell_doc_url = "https://michaelbell.github.io/ihp-cmos5l-7t/cells/{ref}.html"
+    std_cell_library = "sg13cmos5l7t"
+    librelane_pdk_args = (
+        f"--manual-pdk --pdk {IHPCmos5lTech.pdk_process} --scl {std_cell_library}"
+    )
+    cell_regexp = (
+        r"^\s*sg13cmos5l7t_(?P<cell_name>\w+?)(?:_(?P<cell_drive>\d+))?(?=\s|$)"
+    )
+    scramble_cells = "sg13cmos5l7t_"
+    librelane_config = {
+        "STD_CELL_LIBRARY": std_cell_library,
+        "MAGIC_EXT_USE_GDS": True,
+        "KLAYOUT_CONFLICT_RESOLUTION": "OverwriteCell",
+    }
+    micro_librelane_config = {
+        **IHPCmos5lTech.micro_librelane_config,
+        # Keep Metal3 stripes at the same die coordinates with the shorter core margin.
+        "PDN_HOFFSET": 5.88,
+    }
 
 
 class GF180MCUDTech(Tech):
@@ -407,12 +454,15 @@ class FpgaTech(Tech):
 
 
 tech_map: dict[TechName, Tech] = {
+    "sky130A": Sky130Tech(),
     "ihp-sg13g2": IHPG2Tech(),
     "ihp-sg13cmos5l": IHPCmos5lTech(),
+    "ihp-sg13cmos5l7t": IHPCmos5l7tTech(),
     "gf180mcuD": GF180MCUDTech(),
-    "sky130A": Sky130Tech(),
     "fpgaUp5k": FpgaTech(),
 }
+
+ASIC_TECH_NAMES = tuple(name for name, tech in tech_map.items() if not tech.is_fpga)
 
 
 def tile_sizes(pdk: TechName) -> Dict[str, str]:
